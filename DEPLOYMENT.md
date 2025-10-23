@@ -68,14 +68,53 @@ cd AniFight
 
 ## Backend Setup
 
+### Understanding Virtual Environment (venv)
+
+**What is a virtual environment?**
+A Python virtual environment isolates project dependencies. You need to activate it before running Python commands.
+
+**Key Commands:**
+```bash
+# Activate virtual environment (do this before Python commands)
+source venv/bin/activate
+
+# Your prompt will change to show (venv) prefix:
+# (venv) [root@sms backend]#
+
+# Deactivate virtual environment (exit back to system Python)
+deactivate
+
+# Your prompt returns to normal:
+# [root@sms backend]#
+```
+
+**When to activate venv:**
+- Installing packages with pip
+- Running Django management commands (python manage.py ...)
+- Running Python scripts
+
+**When to deactivate:**
+- After you're done with Python tasks
+- Before running system commands (git, nginx, systemctl, etc.)
+- Before switching to a different project
+
 ### 1. Create Python Virtual Environment
 
 ```bash
 cd /home/AniFight/backend
 python3 -m venv venv
+
+# Activate it
 source venv/bin/activate
+
+# Upgrade pip
 pip install --upgrade pip
+
+# Install all dependencies
 pip install -r requirements.txt
+
+# Deactivate when done
+deactivate
 ```
 
 ### 2. Configure Environment Variables
@@ -107,27 +146,47 @@ CSRF_TRUSTED_ORIGINS=https://questiz.com,https://www.questiz.com
 python -c 'from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())'
 ```
 
-### 3. Run Database Migrations
+### 3. Database Setup - Choose One Option
+
+**Option A: Import Existing Database from Your Mac (Recommended if you have data)**
+
+If you have an existing database on your Mac with data, skip to the "Database Export/Import" section below, then return here to run collectstatic and create superuser.
+
+**Option B: Start Fresh with New Database**
 
 ```bash
+# Make sure you're in the virtual environment
 source venv/bin/activate
+
+# Run migrations to create tables
 python manage.py migrate
-python manage.py collectstatic --noinput
+
+# Create superuser
 python manage.py createsuperuser
-```
 
-### 4. Load Initial Data (Optional)
+# Collect static files
+python manage.py collectstatic --noinput
 
-```bash
+# Optional: Load sample data
 python manage.py seed_default_data
 python manage.py load_top3_anime
+
+# Exit virtual environment when done
+deactivate
 ```
 
-### 5. Setup Gunicorn (WSGI Server)
+### 4. Setup Gunicorn (WSGI Server)
 
 Install Gunicorn:
 ```bash
+# Activate venv first
+source venv/bin/activate
+
+# Install Gunicorn (already in requirements.txt)
 pip install gunicorn
+
+# You can deactivate after installation
+deactivate
 ```
 
 Create Gunicorn systemd service:
@@ -428,6 +487,176 @@ sudo tail -f /var/log/nginx/access.log
 - [ ] Firewall configured (only ports 80, 443, 22 open)
 - [ ] Regular backups configured
 - [ ] Keep system and packages updated
+
+## Database Export/Import (Mac to Server)
+
+This section explains how to export your database from your Mac (PostgreSQL 16 + pgAdmin4) and import it to your production server.
+
+### Method 1: Using pgAdmin4 (GUI - Easiest)
+
+#### Export from Mac:
+
+1. Open **pgAdmin4**
+2. Navigate to your database: **Servers → PostgreSQL 16 → Databases → anifight_db**
+3. Right-click on **anifight_db** → **Backup...**
+4. Configure backup settings:
+   - **Filename:** Choose location like `/Users/nafew/Desktop/anifight_backup.sql`
+   - **Format:** Plain (SQL format)
+   - **Encoding:** UTF8
+   - **Role name:** Leave empty or set to your user
+5. Go to **Data/Objects** tab:
+   - **Sections:** Check "Pre-data", "Data", and "Post-data"
+   - **Type of objects:** Check all relevant objects
+   - **Do not save:** Uncheck "Owner" and "Privilege" (to avoid permission issues)
+6. Click **Backup** and wait for completion
+7. You'll have a file like `anifight_backup.sql` on your Desktop
+
+#### Transfer to Server:
+
+```bash
+# From your Mac terminal, upload to server
+scp /Users/nafew/Desktop/anifight_backup.sql root@questiz.com:/home/AniFight/
+```
+
+#### Import on Server:
+
+```bash
+# SSH into your server
+ssh root@questiz.com
+
+# Navigate to project directory
+cd /home/AniFight
+
+# Import the database
+sudo -u postgres psql anifight_db < anifight_backup.sql
+
+# Clean up the backup file (optional)
+rm anifight_backup.sql
+```
+
+### Method 2: Using Terminal (Command Line)
+
+#### Export from Mac:
+
+```bash
+# Open Terminal on your Mac
+cd /Users/nafew/Desktop
+
+# Export database (PostgreSQL 16)
+pg_dump -U postgres -h localhost -d anifight_db -F p -f anifight_backup.sql
+
+# It will prompt for password, enter your PostgreSQL password
+
+# Verify the file was created
+ls -lh anifight_backup.sql
+```
+
+#### Transfer to Server:
+
+```bash
+# Upload to server
+scp anifight_backup.sql root@questiz.com:/home/AniFight/
+```
+
+#### Import on Server:
+
+```bash
+# SSH into server
+ssh root@questiz.com
+
+# Navigate to project
+cd /home/AniFight
+
+# Import database
+sudo -u postgres psql anifight_db < anifight_backup.sql
+
+# Check for errors
+echo $?  # Should return 0 if successful
+
+# Clean up
+rm anifight_backup.sql
+```
+
+### Method 3: Export Only Data (Tables without Schema)
+
+If you want to import into an existing database with tables already created via migrations:
+
+#### Export Data Only from Mac:
+
+```bash
+# Using pgAdmin4:
+# In Backup dialog → Data/Objects tab → Only check "Data"
+
+# OR using command line:
+pg_dump -U postgres -h localhost -d anifight_db --data-only -f anifight_data_only.sql
+```
+
+#### Import on Server:
+
+```bash
+# First run migrations to create tables
+cd /home/AniFight/backend
+source venv/bin/activate
+python manage.py migrate
+deactivate
+
+# Then import data
+sudo -u postgres psql anifight_db < /home/AniFight/anifight_data_only.sql
+```
+
+### Troubleshooting Database Import
+
+**Issue: Permission denied or role does not exist**
+
+Solution: Edit the SQL file to remove/update role names:
+```bash
+# On server, edit the backup file
+nano anifight_backup.sql
+
+# Remove or comment out lines like:
+# ALTER TABLE ... OWNER TO ...;
+# Or replace with your server's postgres user
+```
+
+**Issue: Database already has data**
+
+Solution: Drop and recreate database before import:
+```bash
+sudo -u postgres psql
+DROP DATABASE anifight_db;
+CREATE DATABASE anifight_db;
+GRANT ALL PRIVILEGES ON DATABASE anifight_db TO anifight_user;
+\q
+
+# Now import
+sudo -u postgres psql anifight_db < anifight_backup.sql
+```
+
+**Issue: Encoding errors**
+
+Solution: Specify encoding when importing:
+```bash
+sudo -u postgres psql -d anifight_db -f anifight_backup.sql -v ON_ERROR_STOP=1
+```
+
+### After Importing Database
+
+```bash
+# Verify data was imported
+sudo -u postgres psql anifight_db
+
+# In PostgreSQL shell:
+\dt                          # List all tables
+SELECT COUNT(*) FROM game_anime;      # Check anime count
+SELECT COUNT(*) FROM game_character;  # Check character count
+\q
+
+# Run migrations to ensure schema is up to date
+cd /home/AniFight/backend
+source venv/bin/activate
+python manage.py migrate
+deactivate
+```
 
 ## Backup Strategy
 
