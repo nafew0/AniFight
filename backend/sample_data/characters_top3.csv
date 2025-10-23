@@ -1,0 +1,31 @@
+name,anime,anime_power_scale,character_power,specialties
+Monkey D. Luffy,One Piece,1.5,95.0,CAPTAIN
+Roronoa Zoro,One Piece,1.5,93.0,"VICE CAPTAIN,TANK"
+Sanji,One Piece,1.5,90.0,SUPPORT
+Nami,One Piece,1.5,75.0,SUPPORT
+Nico Robin,One Piece,1.5,82.0,SUPPORT
+Tony Tony Chopper,One Piece,1.5,70.0,HEALER
+Usopp,One Piece,1.5,68.0,SUPPORT
+Brook,One Piece,1.5,72.0,SUPPORT
+Franky,One Piece,1.5,78.0,TANK
+Jinbe,One Piece,1.5,88.0,TANK
+Naruto Uzumaki,Naruto,1.3,95.0,CAPTAIN
+Sasuke Uchiha,Naruto,1.3,93.0,VICE CAPTAIN
+Kakashi Hatake,Naruto,1.3,88.0,SUPPORT
+Sakura Haruno,Naruto,1.3,80.0,HEALER
+Rock Lee,Naruto,1.3,82.0,TANK
+Itachi Uchiha,Naruto,1.3,96.0,CAPTAIN
+Minato Namikaze,Naruto,1.3,97.0,CAPTAIN
+Jiraiya,Naruto,1.3,90.0,SUPPORT
+Tsunade,Naruto,1.3,85.0,HEALER
+Might Guy,Naruto,1.3,87.0,TANK
+Ichigo Kurosaki,Bleach,1.8,96.0,CAPTAIN
+Rukia Kuchiki,Bleach,1.8,82.0,SUPPORT
+Renji Abarai,Bleach,1.8,85.0,VICE CAPTAIN
+Byakuya Kuchiki,Bleach,1.8,94.0,CAPTAIN
+Kenpachi Zaraki,Bleach,1.8,98.0,TANK
+Toshiro Hitsugaya,Bleach,1.8,88.0,VICE CAPTAIN
+Yoruichi Shihoin,Bleach,1.8,90.0,SUPPORT
+Kisuke Urahara,Bleach,1.8,92.0,SUPPORT
+Orihime Inoue,Bleach,1.8,75.0,HEALER
+Uryu Ishida,Bleach,1.8,78.0,SUPPORT
