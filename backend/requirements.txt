@@ -1,0 +1,25 @@
+# Django Framework
+Django==4.2.25
+
+# Django REST Framework
+djangorestframework==3.15.2
+
+# CORS Headers for API
+django-cors-headers==4.6.0
+
+# Import/Export for Admin CSV functionality
+django-import-export==4.3.3
+
+# PostgreSQL Database Adapter
+psycopg2-binary==2.9.10
+
+# Image Processing
+Pillow==11.0.0
+
+# WSGI HTTP Server for Production
+gunicorn==23.0.0
+
+# Additional dependencies (automatically installed but listing for clarity)
+# sqlparse==0.5.3  (Django dependency)
+# pytz==2024.2  (Django dependency)
+# asgiref==3.8.1  (Django dependency)
